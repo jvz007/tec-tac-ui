@@ -17,6 +17,7 @@ import { createResourceSiteSearchCoordinator } from '../resource-site-search-sta
 import { loadRelocationSites, deleteResourceWorkflow, editableCustomFieldRows, saveCustomFieldsWorkflow, createClientWorkflow, createSiteWorkflow, loadCreateFieldsWorkflow, clientCreatedNotice, FIRST_SITE_REQUIRED } from '../resource-feature-workflows'
 import { resourceReadMode, groupSitesByClient, readAllPages } from '../resource-directory-read'
 import CustomFieldInputs from '../components/CustomFieldInputs.vue'
+import { fieldErrors, refusalNote } from '../form-errors'
 import ResourceContextMenu from '../components/ResourceContextMenu.vue'
 import { menuAnchor, menuTargetIsTextField, resourceMenuEntries } from '../resource-context-menu'
 import { useConfirm } from '../confirm-dialog'
@@ -57,6 +58,27 @@ const siteClientSearch = ref('')
 const siteClientOptions = ref([])
 const loadingSiteClientOptions = ref(false)
 const saving = ref(false)
+// Forms rule (0.13.11): a refusal from Core stays inside the dialog that was open, with the refused field marked.
+const dialogError = ref('')
+const dialogFieldErr = ref({})
+function refuseDialog(e, fields, fallback) {
+  const result = fieldErrors(e, { fields })
+  dialogFieldErr.value = result.byField
+  dialogError.value = refusalNote(e, result, fallback)
+}
+function clearDialogRefusal() { dialogError.value = ''; dialogFieldErr.value = {} }
+const SITE_FIELDS = ['name', 'site', 'client', 'client_id']
+const siteEditRefusal = computed(() => {
+  const refusal = siteDialog.value?.mode === 'edit' ? siteDialog.value.refusal : null
+  if (!refusal) return null
+  const result = fieldErrors(refusal, { fields: SITE_FIELDS })
+  return { byField: result.byField, summary: result.summary }
+})
+const siteFieldErr = computed(() => siteEditRefusal.value?.byField || dialogFieldErr.value)
+const clientNameError = computed(() => dialogFieldErr.value.name || dialogFieldErr.value.client || '')
+const clientSiteError = computed(() => dialogFieldErr.value.site_name || dialogFieldErr.value.site || '')
+const siteNameError = computed(() => siteFieldErr.value.name || siteFieldErr.value.site || '')
+const siteClientError = computed(() => siteFieldErr.value.client_id || siteFieldErr.value.client || '')
 const deleteDialog = ref(null)
 const customFieldDialog = ref(null)
 const moduleActionBusyId = ref('')
@@ -293,6 +315,7 @@ async function saveClient() {
   if (draft.mode === 'create' && !draft.siteName.trim()) { error.value = FIRST_SITE_REQUIRED; return }
   saving.value = true
   error.value = ''
+  clearDialogRefusal()
   notice.value = ''
   noticeAction.value = null
   try {
@@ -306,7 +329,8 @@ async function saveClient() {
     await loadClients()
     if (row?.id && clients.value.some((item) => item.id === row.id)) selectedClientId.value = row.id
   } catch (e) {
-    error.value = message(e, 'Unable to save client.')
+    if (e?.status === 400) refuseDialog(e, ['name', 'client', 'site', 'site_name'], 'Unable to save client.')
+    else error.value = message(e, 'Unable to save client.')
   } finally { saving.value = false }
 }
 
@@ -322,6 +346,7 @@ async function saveSiteEdit(draft) {
   notice.value = ''
   noticeAction.value = null
   draft.error = ''
+  draft.refusal = null
   try {
     const patch = {}
     if (moving) patch.clientId = draft.client_id
@@ -337,7 +362,9 @@ async function saveSiteEdit(draft) {
     if (destination !== selectedClientId.value && clients.value.some((client) => client.id === destination)) selectedClientId.value = destination
     else await loadSites()
   } catch (e) {
+    // The refusal itself stays on the draft; siteEditRefusal reads it for the marked fields and the line (forms rule, 0.13.11).
     if (siteDialog.value === draft) draft.error = message(e, 'Unable to save site.')
+    if (siteDialog.value === draft && e?.status === 400) draft.refusal = e
   } finally { saving.value = false }
 }
 
@@ -347,6 +374,7 @@ async function saveSite() {
   if (draft.mode === 'edit') return saveSiteEdit(draft)
   saving.value = true
   error.value = ''
+  clearDialogRefusal()
   notice.value = ''
   noticeAction.value = null
   try {
@@ -361,7 +389,8 @@ async function saveSite() {
     if (destination !== selectedClientId.value && clients.value.some((client) => client.id === destination)) selectedClientId.value = destination
     else await loadSites()
   } catch (e) {
-    error.value = message(e, 'Unable to save site.')
+    if (e?.status === 400) refuseDialog(e, ['name', 'site', 'client', 'client_id'], 'Unable to save site.')
+    else error.value = message(e, 'Unable to save site.')
   } finally { saving.value = false }
 }
 
@@ -435,13 +464,15 @@ async function saveCustomFields() {
   if (!draft) return
   saving.value = true
   error.value = ''
+  clearDialogRefusal()
   notice.value = ''
   try {
     const result = await saveCustomFieldsWorkflow(draft, { updateResourceCustomFields })
     notice.value = result.message
     customFieldDialog.value = null
   } catch (e) {
-    error.value = message(e, 'Unable to save custom fields.')
+    if (e?.status === 400) refuseDialog(e, [], 'Unable to save custom fields.')
+    else error.value = message(e, 'Unable to save custom fields.')
   } finally { saving.value = false }
 }
 
@@ -471,7 +502,8 @@ watch(clientSearch, () => {
 })
 watch(siteSearch, () => { siteSearchCoordinator.searchChanged() })
 // Editing the destination or the name clears a refusal shown in the Edit site dialog.
-watch(() => [siteDialog.value?.client_id, siteDialog.value?.name], () => { if (siteDialog.value) siteDialog.value.error = '' })
+watch(() => [clientDialog.value, siteDialog.value, customFieldDialog.value], clearDialogRefusal)
+watch(() => [siteDialog.value?.client_id, siteDialog.value?.name], () => { if (siteDialog.value) { siteDialog.value.error = ''; siteDialog.value.refusal = null } })
 watch(siteClientSearch, () => {
   clearTimeout(siteClientTimer)
   siteClientTimer = setTimeout(() => { void loadSiteClientOptions() }, 300)
@@ -531,15 +563,16 @@ onBeforeUnmount(() => {
     <div v-if="clientDialog" class="modal-backdrop" @click.self="clientDialog=null">
       <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="client-resource-title">
         <div class="cardhead"><div><span class="eyebrow">{{clientDialog.mode==='create'?'CREATE CLIENT':'EDIT CLIENT'}}</span><h3 id="client-resource-title">{{clientDialog.mode==='create'?'New client':`Client ${clientDialog.id}`}}</h3></div></div>
-        <label class="field"><span>Client name</span><input v-model="clientDialog.name" maxlength="255" autofocus @keydown.enter.prevent="saveClient"></label>
-        <label v-if="clientDialog.mode==='create'" class="field"><span>First site name <small>· required</small></span><input v-model="clientDialog.siteName" maxlength="255" @keydown.enter.prevent="saveClient"></label>
+        <label class="field"><span>Client name <span class="tt-req" aria-hidden="true">*</span><span class="tt-sr"> required</span></span><input v-model="clientDialog.name" maxlength="255" autofocus :class="{ 'tt-invalid': clientNameError }" @keydown.enter.prevent="saveClient"><span v-if="clientNameError" class="tt-error" role="alert">{{ clientNameError }}</span></label>
+        <label v-if="clientDialog.mode==='create'" class="field"><span>First site name <span class="tt-req" aria-hidden="true">*</span><span class="tt-sr"> required</span></span><input v-model="clientDialog.siteName" maxlength="255" :class="{ 'tt-invalid': clientSiteError }" @keydown.enter.prevent="saveClient"><span v-if="clientSiteError" class="tt-error" role="alert">{{ clientSiteError }}</span></label>
         <p class="muted compact-copy">The character | is not allowed in a name. Core decides and shows its own message if a name is refused.</p>
         <template v-if="clientDialog.mode==='create'">
           <div class="section-divider">Custom fields</div>
           <CustomFieldInputs :fields="clientDialog.fields" :status="clientDialog.fieldsStatus" @retry="retryCreateFields('client')" />
         </template>
         <p class="muted compact-copy">Core validates uniqueness and Tactical/Tec-Tac authorization. No customer-specific workflow is stored here.</p>
-        <div class="modal-actions"><button class="btn" :disabled="saving" @click="clientDialog=null">Cancel</button><button class="btn primary" :disabled="saving||!clientDialog.name.trim()||(clientDialog.mode==='create'&&!clientDialog.siteName.trim())" @click="saveClient">{{saving?'Saving…':'Save client'}}</button></div>
+        <div v-if="dialogError" class="tt-error" role="alert">{{ dialogError }}</div>
+        <div class="modal-actions"><button class="btn" :disabled="saving" @click="clientDialog=null">Cancel</button><button class="btn primary" :disabled="saving||!clientDialog.name.trim()||(clientDialog.mode==='create'&&!clientDialog.siteName.trim())" :title="!clientDialog.name.trim() ? 'Fill in Client name first.' : (clientDialog.mode==='create'&&!clientDialog.siteName.trim() ? 'Fill in First site name first.' : undefined)" @click="saveClient">{{saving?'Saving…':'Save client'}}</button></div>
       </section>
     </div>
 
@@ -547,8 +580,8 @@ onBeforeUnmount(() => {
       <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="site-resource-title">
         <div class="cardhead"><div><span class="eyebrow">{{siteDialog.mode==='create'?'CREATE SITE':'EDIT SITE'}}</span><h3 id="site-resource-title">{{siteDialog.mode==='create'?'New site':`Site ${siteDialog.id}`}}</h3></div></div>
         <label class="field"><span>{{ siteDialog.mode==='edit' ? 'Find client to move to' : 'Find client' }}</span><input v-model="siteClientSearch" placeholder="Search client name"></label>
-        <label class="field"><span>{{ siteDialog.mode==='edit' ? 'Move to client' : 'Client' }}</span><select v-model.number="siteDialog.client_id" :disabled="loadingSiteClientOptions"><option v-for="client in siteClientOptions" :key="client.id" :value="client.id">{{client.name}} · {{client.id}}</option></select></label>
-        <label class="field"><span>Site name</span><input v-model="siteDialog.name" maxlength="255" autofocus @keydown.enter.prevent="saveSite"></label>
+        <label class="field"><span>{{ siteDialog.mode==='edit' ? 'Move to client' : 'Client' }} <span class="tt-req" aria-hidden="true">*</span><span class="tt-sr"> required</span></span><select v-model.number="siteDialog.client_id" :disabled="loadingSiteClientOptions" :class="{ 'tt-invalid': siteClientError }"><option v-for="client in siteClientOptions" :key="client.id" :value="client.id">{{client.name}} · {{client.id}}</option></select><span v-if="siteClientError" class="tt-error" role="alert">{{ siteClientError }}</span></label>
+        <label class="field"><span>Site name <span class="tt-req" aria-hidden="true">*</span><span class="tt-sr"> required</span></span><input v-model="siteDialog.name" maxlength="255" autofocus :class="{ 'tt-invalid': siteNameError }" @keydown.enter.prevent="saveSite"><span v-if="siteNameError" class="tt-error" role="alert">{{ siteNameError }}</span></label>
         <p class="muted compact-copy">The character | is not allowed in a name. Core decides and shows its own message if a name is refused.</p>
         <template v-if="siteDialog.mode==='create'">
           <div class="section-divider">Custom fields</div>
@@ -556,7 +589,9 @@ onBeforeUnmount(() => {
         </template>
         <p v-if="siteDialog.mode==='edit'" class="muted compact-copy">Core decides who may move a site. The agents on the site move with it.</p>
         <div v-if="siteDialog.mode==='edit' && siteDialog.error" class="auth-error" role="alert">{{ siteDialog.error }}</div>
-        <div class="modal-actions"><button class="btn" :disabled="saving" @click="siteDialog=null">Cancel</button><button class="btn primary" :disabled="saving||!siteDialog.name.trim()||!siteDialog.client_id" @click="saveSite">{{saving?'Saving…':'Save site'}}</button></div>
+        <div v-if="siteDialog.mode==='edit' && siteEditRefusal?.summary" class="tt-error" role="alert">{{ siteEditRefusal.summary }}</div>
+        <div v-else-if="siteDialog.mode==='create' && dialogError" class="tt-error" role="alert">{{ dialogError }}</div>
+        <div class="modal-actions"><button class="btn" :disabled="saving" @click="siteDialog=null">Cancel</button><button class="btn primary" :disabled="saving||!siteDialog.name.trim()||!siteDialog.client_id" :title="!siteDialog.name.trim() ? 'Fill in Site name first.' : (!siteDialog.client_id ? 'Choose the Client first.' : undefined)" @click="saveSite">{{saving?'Saving…':'Save site'}}</button></div>
       </section>
     </div>
 
@@ -577,6 +612,7 @@ onBeforeUnmount(() => {
         <div v-if="customFieldDialog.loading" class="state-inline">Loading custom fields…</div>
         <div v-else-if="!customFieldDialog.fields.length" class="empty">No editable custom fields are configured for this resource type.</div>
         <CustomFieldInputs v-else :fields="customFieldDialog.fields" />
+        <div v-if="dialogError" class="tt-error" role="alert">{{ dialogError }}</div>
         <div class="modal-actions"><button class="btn" :disabled="saving" @click="customFieldDialog=null">Cancel</button><button class="btn primary" :disabled="saving||customFieldDialog.loading" @click="saveCustomFields">{{saving?'Saving…':'Save fields'}}</button></div>
       </section>
     </div>

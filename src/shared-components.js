@@ -19,7 +19,7 @@ import {
   visibleOptions,
   wantsMore,
 } from './shared-components-logic.js'
-import { DataTable, EditorWindow, FormRow, Stepper } from './shared-kit.js'
+import { DataTable, EditorWindow, FormRow, FormSaveBar, Stepper } from './shared-kit.js'
 
 export { SELECT_LIMITS, TAG_LIMITS }
 
@@ -415,4 +415,6 @@ export const sharedComponents = Object.freeze({
   FormRow: deepFreeze(FormRow),
   EditorWindow: deepFreeze(EditorWindow),
   Stepper: deepFreeze(Stepper),
+  // 0.13.11: the Save bar for a whole tab or page.
+  FormSaveBar: deepFreeze(FormSaveBar),
 })

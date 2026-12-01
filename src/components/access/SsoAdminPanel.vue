@@ -5,6 +5,9 @@ import { createKeyedLatestRequestGate } from '../../latest-request-gate'
 import { createLoadPhase, finishLoadPhase, startLoadPhase } from '../../load-phase'
 import { addSsoProvider, deleteSsoProvider, getSsoSettings, listRoles, listSsoProviders, saveSsoSettings, updateSsoProvider } from '../../access'
 import { nextTabIndex } from '../../dialog-tabs'
+import { fieldErrors, refusalNote } from '../../form-errors'
+import RequiredMark from '../RequiredMark.vue'
+import FieldError from '../FieldError.vue'
 import {
   blockingWarningNeeded,
   buildProviderPayload,
@@ -122,11 +125,13 @@ async function saveSettings() {
   }
 }
 
+const fe = computed(() => providerDialog.value?.fieldErr || {})
+
 function openAdd() {
   if (!isSuperuser.value) return
   notice.value = ''
   tabIndex.value = 0
-  providerDialog.value = { mode: 'add', id: null, name: '', client_id: '', secret: '', server_url: '', role: null, callback_url: '', error: '', saving: false }
+  providerDialog.value = { mode: 'add', id: null, name: '', client_id: '', secret: '', server_url: '', role: null, callback_url: '', error: '', fieldErr: {}, saving: false }
 }
 
 function openEdit(row) {
@@ -143,6 +148,7 @@ function openEdit(row) {
     role: row.role ?? null,
     callback_url: row.callback_url || '',
     error: '',
+    fieldErr: {},
     saving: false,
   }
 }
@@ -162,6 +168,7 @@ async function saveProvider() {
   }
   draftProvider.saving = true
   draftProvider.error = ''
+  draftProvider.fieldErr = {}
   try {
     if (draftProvider.mode === 'add') {
       await addSsoProvider(buildProviderPayload(draftProvider, 'add'))
@@ -174,7 +181,15 @@ async function saveProvider() {
     await load()
   } catch (err) {
     if (providerDialog.value === draftProvider) {
-      draftProvider.error = errorMessage(err, 'Unable to save the provider.')
+      // Forms rule (0.13.11): a field Tactical refuses is marked with its reason; a refused key with no field is named.
+      const lock = lockoutDetail(err)
+      if (!lock && err?.status === 400) {
+        const result = fieldErrors(err, { fields: ['name', 'client_id', 'secret', 'server_url', 'role'] })
+        draftProvider.fieldErr = result.byField
+        draftProvider.error = refusalNote(err, result, 'Unable to save the provider.')
+        const onProviderTab = ['name', 'client_id', 'secret', 'server_url'].some((key) => result.byField[key])
+        if (result.byField.role && !onProviderTab) tabIndex.value = 1
+      } else draftProvider.error = errorMessage(err, 'Unable to save the provider.')
       draftProvider.saving = false
     }
   }
@@ -275,22 +290,23 @@ onMounted(async () => {
         <div v-if="providerDialog.error" class="auth-error" role="alert">{{ providerDialog.error }}</div>
 
         <div v-if="tabIndex === 0" id="sso-panel-provider" role="tabpanel" aria-labelledby="sso-tab-provider">
-          <label v-if="providerDialog.mode === 'add'" class="field"><span>Name</span><input v-model="providerDialog.name" autocomplete="off" :disabled="providerDialog.saving" /></label>
+          <label v-if="providerDialog.mode === 'add'" class="field"><span>Name <RequiredMark /></span><input v-model="providerDialog.name" autocomplete="off" :disabled="providerDialog.saving" :class="{ 'tt-invalid': fe.name }" /><FieldError :text="fe.name" /></label>
           <p v-else class="field-help">Name: <b>{{ providerDialog.name }}</b>. Tactical does not allow a rename, so add a new provider to use another name.</p>
-          <label class="field"><span>Client ID</span><input v-model="providerDialog.client_id" autocomplete="off" :disabled="providerDialog.saving" /></label>
-          <label class="field"><span>Client secret</span><input v-model="providerDialog.secret" type="password" autocomplete="new-password" :placeholder="providerDialog.mode === 'edit' ? 'Leave as it is to keep the current secret' : ''" :disabled="providerDialog.saving" /></label>
-          <label class="field"><span>Server URL</span><input v-model="providerDialog.server_url" autocomplete="off" placeholder="https://" :disabled="providerDialog.saving" /></label>
+          <label class="field"><span>Client ID <RequiredMark /></span><input v-model="providerDialog.client_id" autocomplete="off" :disabled="providerDialog.saving" :class="{ 'tt-invalid': fe.client_id }" /><FieldError :text="fe.client_id" /></label>
+          <label class="field"><span>Client secret<template v-if="providerDialog.mode === 'add'"> <RequiredMark /></template></span><input v-model="providerDialog.secret" type="password" autocomplete="new-password" :placeholder="providerDialog.mode === 'edit' ? 'Leave as it is to keep the current secret' : ''" :disabled="providerDialog.saving" :class="{ 'tt-invalid': fe.secret }" /><FieldError :text="fe.secret" /></label>
+          <label class="field"><span>Server URL <RequiredMark /></span><input v-model="providerDialog.server_url" autocomplete="off" placeholder="https://" :disabled="providerDialog.saving" :class="{ 'tt-invalid': fe.server_url }" /><FieldError :text="fe.server_url" /></label>
           <p v-if="providerDialog.mode === 'edit' && providerDialog.callback_url" class="field-help">Callback URL to register with your identity provider: <span class="mono">{{ providerDialog.callback_url }}</span></p>
         </div>
 
         <div v-else id="sso-panel-role" role="tabpanel" aria-labelledby="sso-tab-role">
           <label class="field">
             <span>Role for a new account</span>
-            <select v-model="providerDialog.role" :disabled="providerDialog.saving">
+            <select v-model="providerDialog.role" :disabled="providerDialog.saving" :class="{ 'tt-invalid': fe.role }">
               <option :value="null">No role</option>
               <option v-if="providerDialog.role !== null && !roles.some((r) => r.id === providerDialog.role)" :value="providerDialog.role">Role {{ providerDialog.role }}</option>
               <option v-for="r in roles" :key="r.id" :value="r.id">{{ r.name }}</option>
             </select>
+            <FieldError :text="fe.role" />
           </label>
           <p class="field-help">Tactical gives the role to an account the first time someone signs in through this provider. Existing accounts keep their role.</p>
           <p v-if="!rolesAvailable" class="field-help">Your role cannot list Tactical roles, so a role shows as its number.</p>

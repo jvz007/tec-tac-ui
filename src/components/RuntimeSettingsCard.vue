@@ -183,7 +183,7 @@ async function changeUiUrl(action) {
   uiUrlError.value = ''
   uiUrlSaved.value = ''
   try {
-    await saveConsoleUiUrl(action === 'reset' ? '' : uiUrlPrepared.value)
+    await saveConsoleUiUrl(action === 'reset' ? '' : uiUrlPrepared.value, { maximum: consoleUi.value?.maximum_length })
     // Reload, so the value and who changed it come from Core.
     await load()
     uiUrlSaved.value = action === 'reset' ? 'Reset to default.' : 'Saved. The Engineer Console uses this address from its next sign-in.'

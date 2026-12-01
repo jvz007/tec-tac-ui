@@ -10,7 +10,7 @@ const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8')
 const sc = await import(new URL('../src/shared-components.js', import.meta.url).href)
 const { createFilterEditorService } = await import(new URL('../src/filter-editor.js', import.meta.url).href)
 
-assert.deepEqual(Object.keys(sc.sharedComponents), ['SearchSelect', 'TagEditor', 'DataTable', 'FormRow', 'EditorWindow', 'Stepper'], 'sharedComponents stays six members')
+assert.deepEqual(Object.keys(sc.sharedComponents), ['SearchSelect', 'TagEditor', 'DataTable', 'FormRow', 'EditorWindow', 'Stepper', 'FormSaveBar'], 'sharedComponents: the six members of 0.12.116 plus FormSaveBar (0.13.11)')
 
 const entry = (code) => `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
 const loaderSource = read('../src/module-loader.js').replace("import * as Vue from 'vue'", 'const Vue = {}')

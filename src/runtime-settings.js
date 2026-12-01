@@ -270,9 +270,10 @@ export function canEditConsoleUiUrl(context = {}) {
 }
 
 // One key only: Core refuses a mixed body whole for a non-superuser. Empty or blank text is sent as null, which resets it.
-export async function saveConsoleUiUrl(text, { api = apiFetch } = {}) {
+export async function saveConsoleUiUrl(text, { api = apiFetch, maximum } = {}) {
   const value = prepareConsoleUiUrl(text)
-  const check = validateConsoleUiUrl(value)
+  // The maximum is the one Core reports (0.13.11); without it the default stays.
+  const check = validateConsoleUiUrl(value, Number.isInteger(maximum) && maximum > 0 ? { maximum } : {})
   if (!check.valid) throw Object.assign(new Error(check.message), { status: 0, payload: null, code: null })
   const payload = await api(RUNTIME_SETTINGS_PATH, {
     method: 'PATCH',

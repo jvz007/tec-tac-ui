@@ -181,6 +181,18 @@ Rules:
 - Do not use placeholder text as the only field label.
 - Use native input types (`email`, `password`, `time`, `datetime-local`, `number`) when appropriate.
 
+### Where Save goes, required fields, refused fields (0.13.11)
+
+Five rules, for Core and for every module:
+
+1. Each card with editable fields has its own Save directly under its fields, or the tab has one full-width sticky Save labelled with what it saves (for example "Save connection settings"). Use `FormSaveBar` for the second.
+2. Never put a Save in one card that silently saves another. If one button saves several cards, it is the tab Save and its label says so.
+3. Mark required fields before Save. In a `FormRow` set `required`. In a plain `.field` label add `<span class="tt-req" aria-hidden="true">*</span><span class="tt-sr"> required</span>`. Say why Save is off in its `title` ("Fill in Name first.").
+4. Highlight each field a 400 refuses and show its reason under the control. `context.forms.fieldErrors(error, { fields })` reads the three shapes Core and modules send and returns `byField`. A `FormRow` with an `error` turns its control border red; on a plain `.field` add the class `tt-invalid`. Do not block Save in the browser for a rule only Core can judge.
+5. Name a refused key that has no visible field. `fieldErrors` returns it in `unplaced` and `summary` reads "Also refused: <key> (<reason>). This page has no field for it." Show `summary` in the form's own error line.
+
+A module on a UI older than 0.13.11 has no `context.forms` and no `FormSaveBar`. Feature-check both: `const forms = context.forms || null`.
+
 ## 8. Dialog / popup types
 
 Tec-Tac distinguishes between three dialog types. Modules must choose the correct one.

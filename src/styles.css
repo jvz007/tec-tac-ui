@@ -450,6 +450,13 @@ table{width:100%;border-collapse:collapse}thead th{text-align:left;padding:8px 1
 .tt-steps .tt-step{display:flex;align-items:center;gap:8px;flex:1;min-width:0;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 .tt-steps button.tt-step{cursor:pointer}
 .tt-steps button.tt-step:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+/* 0.13.11: forms rule. Required mark, refused field highlight, the Save bar for a whole tab or page. */
+.tt-req{color:var(--danger);font-weight:600}
+/* A row that shows an error turns its control border red. :has keeps FormRow's own markup as it was. */
+.tt-frow:has(>.tt-ctl>[role="alert"]) .tt-ctl>input,.tt-frow:has(>.tt-ctl>[role="alert"]) .tt-ctl>select,.tt-frow:has(>.tt-ctl>[role="alert"]) .tt-ctl>textarea{border-color:var(--danger)}
+.field input.tt-invalid,.field select.tt-invalid,.field textarea.tt-invalid{border-color:var(--danger)}
+.tt-savebar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;border:1px solid rgba(var(--warn-rgb),.45);background:var(--chrome);backdrop-filter:blur(8px);font-size:calc(12.1px * var(--font-scale))}
+.tt-savebar .spacer{flex:1}
 /* ==== end of the component kit ==== */
 /* 0.12.100: opt-in table style, tab strip and wide dialog (docs/ui-design-standards.md sections 5, 8.2 and 17). The base table,
    thead, tbody, .modal-panel and .subtabs rules above are unchanged, so a module keeps its look until it adds these classes. */

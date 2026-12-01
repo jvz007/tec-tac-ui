@@ -3,6 +3,7 @@ import { computed, inject, onMounted, reactive, ref } from 'vue'
 import { useConfirm } from '../../confirm-dialog'
 import { createUser, deleteUser, disconnectSsoAccount, getUserMfaRecovery, invalidateUserMfaBackupCodes, listRoles, listUsers, resetUserPassword, resetUserTotp, updateUser } from '../../access'
 import { canAdministerSso } from '../../sso-admin'
+import { fieldErrors, missingRequired, refusalNote } from '../../form-errors'
 
 const state = inject('tecTacState')
 const confirmAction = useConfirm()
@@ -23,10 +24,24 @@ const mfaError = ref('')
 const mfaNotice = ref('')
 const showInvalidateRecovery = ref(false)
 
+// Forms rule (0.13.11): required fields are marked, a refused field shows its reason, a refused key with no field is named.
+const CREATE_FIELDS = ['username', 'first_name', 'last_name', 'email', 'password', 'role']
+const EDIT_FIELDS = ['first_name', 'last_name', 'email', 'role', 'is_active', 'block_dashboard_login']
+const fieldErr = ref({})
+const formError = ref('')
+function refuse(err, fields, fallback) {
+  const result = fieldErrors(err, { fields })
+  fieldErr.value = result.byField
+  formError.value = refusalNote(err, result, fallback)
+  error.value = ''
+}
+function clearRefusal() { fieldErr.value = {}; formError.value = '' }
 const createForm = reactive({ username:'', first_name:'', last_name:'', email:'', password:'', role:null })
 const canManage = computed(() => state.context.capabilities?.manage_accounts !== false)
 const capabilityResolved = computed(() => state.context.capabilities !== null)
 const isCurrentUser = computed(() => Boolean(editing.value && state.context.user?.username === editing.value.username))
+const createMissing = computed(() => missingRequired(createForm, ['username', 'password']))
+const createWhy = computed(() => (createMissing.value.length ? `Fill in ${createMissing.value.map((n) => (n === 'password' ? 'Initial password' : 'Username')).join(' and ')} first.` : ''))
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
   if (!q) return users.value
@@ -50,6 +65,7 @@ async function load() {
 }
 
 function beginEdit(user) {
+  clearRefusal()
   editing.value = { ...user }
   creating.value = false
   passwordReset.value = ''
@@ -60,6 +76,7 @@ function beginEdit(user) {
   void loadMfaRecovery(user)
 }
 function closeEditor() {
+  clearRefusal()
   editing.value = null
   creating.value = false
   passwordReset.value = ''
@@ -90,7 +107,7 @@ async function loadMfaRecovery(user = editing.value) {
 }
 
 async function addUser() {
-  saving.value = true; error.value = ''
+  saving.value = true; error.value = ''; clearRefusal()
   try {
     const payload = { ...createForm }
     if (!payload.role) delete payload.role
@@ -98,19 +115,19 @@ async function addUser() {
     Object.assign(createForm, { username:'', first_name:'', last_name:'', email:'', password:'', role:null })
     creating.value = false
     await load()
-  } catch (err) { error.value = err.message || 'Unable to create user.' }
+  } catch (err) { if (err?.status === 400) refuse(err, CREATE_FIELDS, 'Unable to create user.'); else error.value = err.message || 'Unable to create user.' }
   finally { saving.value = false }
 }
 
 async function saveUser() {
   if (!editing.value) return
-  saving.value = true; error.value = ''
+  saving.value = true; error.value = ''; clearRefusal()
   try {
     const { id, username, last_login, last_login_ip, social_accounts, ...payload } = editing.value
     await updateUser(id, payload)
     await load()
     editing.value = users.value.find((u) => u.id === id) ? { ...users.value.find((u) => u.id === id) } : null
-  } catch (err) { error.value = err.message || 'Unable to update user.' }
+  } catch (err) { if (err?.status === 400) refuse(err, EDIT_FIELDS, 'Unable to update user.'); else error.value = err.message || 'Unable to update user.' }
   finally { saving.value = false }
 }
 
@@ -212,21 +229,23 @@ onMounted(load)
 
       <aside v-if="creating" class="editor-panel">
         <div class="cardhead"><div><span class="eyebrow">NEW USER</span><h3>Create Tactical user</h3></div><button class="btn sm ghost" @click="closeEditor">×</button></div>
-        <label class="field"><span>Username</span><input v-model="createForm.username" autocomplete="off" /></label>
+        <label class="field"><span>Username <span class="tt-req" aria-hidden="true">*</span><span class="tt-sr"> required</span></span><input v-model="createForm.username" autocomplete="off" :class="{ 'tt-invalid': fieldErr.username }" /><span v-if="fieldErr.username" class="tt-error" role="alert">{{ fieldErr.username }}</span></label>
         <div class="field-grid"><label class="field"><span>First name</span><input v-model="createForm.first_name" /></label><label class="field"><span>Last name</span><input v-model="createForm.last_name" /></label></div>
-        <label class="field"><span>Email</span><input v-model="createForm.email" type="email" /></label>
-        <label class="field"><span>Initial password</span><input v-model="createForm.password" type="password" autocomplete="new-password" /></label>
+        <label class="field"><span>Email</span><input v-model="createForm.email" type="email" :class="{ 'tt-invalid': fieldErr.email }" /><span v-if="fieldErr.email" class="tt-error" role="alert">{{ fieldErr.email }}</span></label>
+        <label class="field"><span>Initial password <span class="tt-req" aria-hidden="true">*</span><span class="tt-sr"> required</span></span><input v-model="createForm.password" type="password" autocomplete="new-password" :class="{ 'tt-invalid': fieldErr.password }" /><span v-if="fieldErr.password" class="tt-error" role="alert">{{ fieldErr.password }}</span></label>
         <label class="field"><span>Role</span><select v-model="createForm.role"><option :value="null">No role</option><option v-for="r in roles" :key="r.id" :value="r.id">{{ r.name }}</option></select></label>
-        <div class="editor-actions"><button class="btn primary" :disabled="saving || !createForm.username || !createForm.password || (capabilityResolved && !canManage)" @click="addUser">Create user</button><button class="btn" @click="closeEditor">Cancel</button></div>
+        <div v-if="formError" class="tt-error" role="alert">{{ formError }}</div>
+        <div class="editor-actions"><button class="btn primary" :disabled="saving || createMissing.length > 0 || (capabilityResolved && !canManage)" :title="createWhy || undefined" @click="addUser">Create user</button><button class="btn" @click="closeEditor">Cancel</button></div>
       </aside>
 
       <aside v-else-if="editing" class="editor-panel">
         <div class="cardhead"><div><span class="eyebrow">TACTICAL USER</span><h3>{{ editing.username }}</h3></div><button class="btn sm ghost" @click="closeEditor">×</button></div>
         <div class="field-grid"><label class="field"><span>First name</span><input v-model="editing.first_name" :disabled="capabilityResolved && !canManage" /></label><label class="field"><span>Last name</span><input v-model="editing.last_name" :disabled="capabilityResolved && !canManage" /></label></div>
-        <label class="field"><span>Email</span><input v-model="editing.email" type="email" :disabled="capabilityResolved && !canManage" /></label>
+        <label class="field"><span>Email</span><input v-model="editing.email" type="email" :disabled="capabilityResolved && !canManage" :class="{ 'tt-invalid': fieldErr.email }" /><span v-if="fieldErr.email" class="tt-error" role="alert">{{ fieldErr.email }}</span></label>
         <label class="field"><span>Role</span><select v-model="editing.role" :disabled="capabilityResolved && !canManage"><option :value="null">No role</option><option v-for="r in roles" :key="r.id" :value="r.id">{{ r.name }}</option></select></label>
         <label class="checkline"><input v-model="editing.is_active" type="checkbox" :disabled="capabilityResolved && !canManage" /><span>Account active</span></label>
         <label class="checkline"><input v-model="editing.block_dashboard_login" type="checkbox" :disabled="capabilityResolved && !canManage" /><span>Block dashboard login</span></label>
+        <div v-if="formError" class="tt-error" role="alert">{{ formError }}</div>
         <div class="editor-actions"><button class="btn primary" :disabled="saving || (capabilityResolved && !canManage)" @click="saveUser">Save user</button><button class="btn danger" :disabled="saving || (capabilityResolved && !canManage)" @click="removeUser">Delete</button></div>
         <div class="section-divider"><span>Credential actions</span></div>
         <label class="field"><span>New password</span><input v-model="passwordReset" type="password" autocomplete="new-password" /></label>

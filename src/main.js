@@ -22,6 +22,7 @@ import { createModuleServiceRegistry } from './module-services'
 import { createJobFollowService } from './job-follow'
 import { createTerminalService } from './terminal-widget'
 import { sharedComponents } from './shared-components'
+import { formsHelpers } from './form-errors.js'
 import { createFilterEditorService } from './filter-editor'
 import { createModulePreferencesService } from './module-preferences'
 import { createModuleStatusService } from './module-status'
@@ -277,6 +278,8 @@ async function bootstrap() {
       // Shared SearchSelect and TagEditor (0.12.111): pure render components, handed to authenticated modules as context.components
       // through ...moduleRuntime. The public loader builds its own runtime and does not name them.
       components: sharedComponents,
+      // Forms rule helpers (0.13.11): context.forms, authenticated modules only. A module on an older UI sees it undefined.
+      forms: formsHelpers,
       // Module user preferences (0.12.106, Core 1.17.35): bound per module by the loader; the factory holds no state.
       modulePreferences: createModulePreferencesService(),
       // FilterEditor (0.12.116, Core 1.17.50): bound per module by the loader, which adds it to that module's context.components.

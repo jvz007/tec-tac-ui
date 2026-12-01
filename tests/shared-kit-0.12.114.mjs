@@ -251,7 +251,7 @@ const ev = (extra = {}) => ({ preventDefault() { this.prevented = true }, stopPr
 // ---- the registry and the source ----
 const sc = shared.sharedComponents
 assert.ok(Object.isFrozen(sc))
-assert.deepEqual(Object.keys(sc).sort(), ['DataTable', 'EditorWindow', 'FormRow', 'SearchSelect', 'Stepper', 'TagEditor'], 'exactly six members')
+assert.deepEqual(Object.keys(sc).sort(), ['DataTable', 'EditorWindow', 'FormRow', 'FormSaveBar', 'SearchSelect', 'Stepper', 'TagEditor'], 'the six members of 0.12.114 plus FormSaveBar (0.13.11)')
 for (const [name, component] of Object.entries(sc)) {
   assert.ok(Object.isFrozen(component), `${name} is frozen`)
   assert.ok(Object.isFrozen(component.props), `${name} props are frozen`)

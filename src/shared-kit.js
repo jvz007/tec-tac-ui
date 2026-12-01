@@ -155,18 +155,52 @@ export const FormRow = defineComponent({
     forId: { type: String, default: undefined },
     // 0.12.118: label above the control. Off by default. Inside an editor window's properties column it stacks on its own.
     stacked: { type: Boolean, default: false },
+    // 0.13.11: a small star and hidden text after the label. Off by default; nothing else changes.
+    required: { type: Boolean, default: false },
   },
   setup(props, { slots }) {
     const fallback = nextId('tt-frow')
     return () => {
       const base = props.forId || fallback
       return h('div', { class: props.stacked ? 'tt-frow tt-frow-stacked' : 'tt-frow' }, [
-        h('label', { for: props.forId }, [props.label, props.hint ? h('small', props.hint) : null]),
+        h('label', { for: props.forId }, [
+          props.label,
+          ...(props.required ? [h('span', { class: 'tt-req' }, [h('span', { 'aria-hidden': 'true' }, ' *'), h('span', { class: 'tt-sr' }, ' required')])] : []),
+          props.hint ? h('small', props.hint) : null,
+        ]),
         h('div', { class: 'tt-ctl' }, [
           slots.default ? slots.default() : null,
           props.help ? h('span', { class: 'tt-help', id: `${base}-hint` }, props.help) : null,
           props.error ? h('span', { class: 'tt-error', id: `${base}-error`, role: 'alert' }, props.error) : null,
         ]),
+      ])
+    }
+  },
+})
+
+// 0.13.11: one full-width sticky Save bar at the bottom of a tab or page. label says what it saves. It hides itself when nothing
+// is changed, and it never confirms or discards by itself: it emits save and discard and the module decides.
+export const FormSaveBar = defineComponent({
+  name: 'TtFormSaveBar',
+  props: {
+    label: { type: String, default: 'Save' },
+    dirty: { type: Boolean, default: false },
+    saving: { type: Boolean, default: false },
+    canSave: { type: Boolean, default: true },
+    summary: { type: String, default: '' },
+    // Why Save is off (for example which required field is empty). Shown as the button's title.
+    disabledReason: { type: String, default: '' },
+  },
+  emits: ['save', 'discard'],
+  setup(props, { emit }) {
+    return () => {
+      if (!props.dirty && !props.saving) return null
+      const off = props.saving || !props.canSave
+      return h('div', { class: 'tt-savebar', role: 'group', 'aria-label': props.label }, [
+        h('span', { class: 'tt-savebar-msg', role: 'status' }, props.summary || KIT_LIMITS.unsavedText),
+        h('span', { class: 'spacer' }),
+        h('button', { class: 'btn', type: 'button', disabled: props.saving, onClick: () => emit('discard') }, 'Discard'),
+        h('button', { class: 'btn primary', type: 'button', disabled: off, title: !props.saving && !props.canSave ? (props.disabledReason || undefined) : undefined, onClick: () => emit('save') }, props.saving ? 'Saving…' : props.label),
       ])
     }
   },

@@ -202,6 +202,40 @@ control goes in the default slot.
 | `error` | none | The error line under the control, shown with the leading cross and `role="alert"`. Its id is `forId + "-error"`. |
 | `forId` | none | The `id` of the control, so the label names it. Give the control `aria-describedby` with the two ids above. |
 | `stacked` | `false` | (0.12.118) Puts the label above the control at any width. Inside an editor window's properties column a row stacks on its own, so a 320px column does not squeeze the control. |
+| `required` | `false` | (0.13.11) Draws a small star after the label, with the hidden text "required". Nothing else changes. A row that shows an `error` also turns its control border red. |
+
+### FormSaveBar (0.13.11)
+
+One full-width sticky Save bar at the bottom of a tab or page, for a Save that covers more than one card. It hides itself when
+`dirty` is false. It never confirms or discards by itself: it emits `save` and `discard` and the module decides (ask
+`context.confirm` before discarding).
+
+| Prop | Default | Meaning |
+|---|---|---|
+| `label` | `Save` | What it saves, on the button: "Save connection settings". |
+| `dirty` | `false` | Shows the bar. |
+| `saving` | `false` | Shows "Saving…" and turns the buttons off. |
+| `canSave` | `true` | Turns Save off. |
+| `disabledReason` | none | Why Save is off, shown as the button's title. |
+| `summary` | none | The text on the left, for example "2 unsaved changes". |
+
+### context.forms (0.13.11)
+
+`context.forms` is frozen and has two functions. Authenticated modules get it; `registerPublic` does not. A module on an older UI
+sees it `undefined`, so check first.
+
+```js
+const forms = context.forms || null
+// A refused save (HTTP 400): which fields, and what to say about a key with no field.
+const result = forms ? forms.fieldErrors(error, { fields: ['name', 'email'] }) : { byField: {}, unplaced: [], summary: '' }
+// result.byField.name  the reason for the field Name, as text
+// result.unplaced      [{ field, message }] refused keys with no visible field
+// result.summary       "Also refused: <key> (<reason>). This page has no field for it." or ''
+const empty = forms ? forms.missingRequired(values, ['name']) : []   // the required names that are blank
+```
+
+`fieldErrors` reads `payload.fields`, `payload.errors` (an object or `[{field, message}]`) and the top-level `{name: [text]}` map.
+It ignores `detail`, `code`, `message` and `non_field_errors`, which stay the general message. Every value is plain text.
 
 ### EditorWindow (P2)
 

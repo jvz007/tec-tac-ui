@@ -10,6 +10,7 @@ import {
 } from '../preferences'
 import { listDashboards } from '../dashboards'
 import { useConfirm } from '../confirm-dialog'
+import { FormSaveBar } from '../shared-kit.js'
 
 const confirmAction = useConfirm()
 
@@ -24,6 +25,11 @@ const draft = ref(draftFrom(preferenceState.preferences))
 const saved = ref('')
 const error = ref('')
 const dashboards = ref([])
+
+// Forms rule (0.13.11): one Save bar at the bottom, labelled with everything it saves. It shows when the draft differs from what is saved.
+const PREFERENCES_SAVE_LABEL = 'Save preferences (theme, text size, menu and dashboards)'
+const dirty = computed(() => JSON.stringify(draft.value) !== JSON.stringify(draftFrom(preferenceState.preferences)))
+function discard() { draft.value = draftFrom(preferenceState.preferences) }
 
 watch(() => preferenceState.preferences, (value) => {
   draft.value = draftFrom(value)
@@ -96,7 +102,7 @@ onMounted(loadDashboards)
 <template>
   <section class="phead">
     <div><span class="eyebrow">USER WORKSPACE</span><h1>Preferences</h1><p>Personalize Tec-Tac for your account. These settings follow you between browsers and workstations.</p></div>
-    <div class="row"><button class="btn ghost" :disabled="preferenceState.saving" @click="resetAll">Reset all</button><button class="btn primary" :disabled="preferenceState.saving" @click="save">{{ preferenceState.saving ? 'Saving…' : 'Save preferences' }}</button></div>
+    <div class="row"><button class="btn ghost" :disabled="preferenceState.saving" @click="resetAll">Reset all</button></div>
   </section>
 
   <div v-if="error || preferenceState.error" class="state-inline warning mb"><b>Preference error.</b> {{ error || preferenceState.error }}</div>
@@ -133,4 +139,6 @@ onMounted(loadDashboards)
       <p class="muted smalltext">The server-side profile is authoritative after sign-in. Browser storage is retained only so theme/navigation can render cleanly during startup and for migration from older Tec-Tac releases.</p>
     </section>
   </div>
+
+  <FormSaveBar :label="PREFERENCES_SAVE_LABEL" :dirty="dirty" :saving="preferenceState.saving" summary="Unsaved changes to your preferences" @save="save" @discard="discard" />
 </template>

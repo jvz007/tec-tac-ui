@@ -5,6 +5,7 @@ import { useConfirm } from '../../confirm-dialog'
 import { copyTextWithFeedback } from '../../copy-feedback'
 import { createKeyedLatestRequestGate } from '../../latest-request-gate'
 import { createLoadPhase, finishLoadPhase, startLoadPhase } from '../../load-phase'
+import { fieldErrors, refusalNote } from '../../form-errors'
 import { createApiKey, deleteApiKey, listApiKeys, listUsers, updateApiKey } from '../../access'
 import {
   API_KEY_NAME_MAX,
@@ -100,6 +101,7 @@ function openCreate() {
     ownerLabel: self.value?.username || '',
     expires: '',
     error: '',
+    fieldErr: {},
     saving: false,
   }
 }
@@ -114,6 +116,7 @@ function openEdit(row) {
     ownerLabel: row.username,
     expires: expiryToLocal(row.expiration),
     error: '',
+    fieldErr: {},
     saving: false,
   }
 }
@@ -142,6 +145,7 @@ async function saveEditor() {
 
   draft.saving = true
   draft.error = ''
+  draft.fieldErr = {}
   try {
     const input = { name: draft.name, ownerId: draft.ownerId, expiration: expiry.iso }
     if (draft.mode === 'create') {
@@ -169,7 +173,12 @@ async function saveEditor() {
     }
   } catch (err) {
     if (editor.value === draft) {
-      draft.error = apiKeyErrorText(err)
+      // Forms rule (0.13.11): a field Tactical refuses is marked with its reason; a refused key with no field is named.
+      if (err?.status === 400) {
+        const result = fieldErrors(err, { fields: ['name', 'user', 'expiration'] })
+        draft.fieldErr = result.byField
+        draft.error = Object.keys(result.byField).length ? refusalNote(err, result) : [apiKeyErrorText(err), result.summary].filter(Boolean).join(' ')
+      } else draft.error = apiKeyErrorText(err)
       draft.saving = false
     }
   }
@@ -272,17 +281,18 @@ onMounted(async () => {
           <button class="btn sm ghost" :disabled="editor.saving" aria-label="Close" @click="closeEditor">×</button>
         </div>
         <div v-if="editor.error" class="auth-error" role="alert">{{ editor.error }}</div>
-        <label class="field"><span>Name</span><input v-model="editor.name" :maxlength="API_KEY_NAME_MAX" autocomplete="off" /></label>
+        <label class="field"><span>Name <span class="tt-req" aria-hidden="true">*</span><span class="tt-sr"> required</span></span><input v-model="editor.name" :maxlength="API_KEY_NAME_MAX" autocomplete="off" :class="{ 'tt-invalid': editor.fieldErr?.name }" /><span v-if="editor.fieldErr?.name" class="tt-error" role="alert">{{ editor.fieldErr.name }}</span></label>
         <p class="field-help">{{ editor.name.trim().length }} / {{ API_KEY_NAME_MAX }} characters. Tactical allows one key per name.</p>
         <label class="field">
-          <span>Owner</span>
-          <select v-if="usersAvailable" v-model="editor.ownerId" :disabled="editor.saving">
+          <span>Owner <span class="tt-req" aria-hidden="true">*</span><span class="tt-sr"> required</span></span>
+          <select v-if="usersAvailable" v-model="editor.ownerId" :disabled="editor.saving" :class="{ 'tt-invalid': editor.fieldErr?.user }">
             <option v-for="u in users" :key="u.id" :value="u.id">{{ u.username }}</option>
           </select>
           <input v-else :value="editor.ownerLabel" disabled />
+          <span v-if="editor.fieldErr?.user" class="tt-error" role="alert">{{ editor.fieldErr.user }}</span>
         </label>
         <p v-if="!usersAvailable" class="field-help">{{ editor.mode === 'create' ? 'Your role cannot list Tactical users, so the key belongs to your own account.' : 'Your role cannot list Tactical users, so the owner cannot change here.' }}</p>
-        <label class="field"><span>Expires (optional)</span><input v-model="editor.expires" type="datetime-local" :disabled="editor.saving" /></label>
+        <label class="field"><span>Expires (optional)</span><input v-model="editor.expires" type="datetime-local" :disabled="editor.saving" :class="{ 'tt-invalid': editor.fieldErr?.expiration }" /><span v-if="editor.fieldErr?.expiration" class="tt-error" role="alert">{{ editor.fieldErr.expiration }}</span></label>
         <p class="field-help">Leave blank and the key never expires.</p>
         <div class="editor-actions">
           <button class="btn primary" :disabled="editor.saving" @click="saveEditor">{{ editor.saving ? 'Saving…' : (editor.mode === 'create' ? 'Create key' : 'Save key') }}</button>

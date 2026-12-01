@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "component": "ui",
-  "version": "0.13.10",
+  "version": "0.13.11",
   "publisher_id": "tech_flow_dynamics-dev",
   "key_id": "tech-key-dev-1025",
   "algorithm": "Ed25519",
@@ -32,9 +32,9 @@
       "sha256": "28da8f0c070c3353f4e865cc5b55ef9960e456db428ac8693d3ce100f7e3d036"
     },
     {
-      "path": "RELEASE_NOTES_0.13.10.md",
-      "size": 2565,
-      "sha256": "8fc4458d2ae07487fdb03c09fee0ce8714cb03aad5407084fc7c97dfb1c110b1"
+      "path": "RELEASE_NOTES_0.13.11.md",
+      "size": 5412,
+      "sha256": "2d7fb7f60d4f1ff0c283dc23582810d9a755f7b5b66a0c179a99c58b66502d0d"
     },
     {
       "path": "THIRD-PARTY-NOTICES.md",
@@ -44,7 +44,7 @@
     {
       "path": "VERSION",
       "size": 8,
-      "sha256": "b9f418fab4ce44238901e180476f7f9cc0dfe461e36e63f92a2b041e0f173d77"
+      "sha256": "b95557674834a1d4207c6f59c954392c718534262ce4b9264b6a6214e3083c36"
     },
     {
       "path": "docs/context-actions.md",
@@ -68,8 +68,8 @@
     },
     {
       "path": "docs/module-components.md",
-      "size": 19491,
-      "sha256": "f058f8310975f333f2120de837360443ba86265844f6831280d08f1ce3fe3a04"
+      "size": 21474,
+      "sha256": "c117770566c7ec2e47773ec11ecd04f9eff1855abce5e7af78232a5f0e99d7a4"
     },
     {
       "path": "docs/module-dashboard-widgets.md",
@@ -917,6 +917,11 @@
       "sha256": "89c6ef612d81fa7f80585ea82dcc4731088bd9b0e4fd90fe6a6813c638efd9f5"
     },
     {
+      "path": "docs/releases/RELEASE_NOTES_0.13.10.md",
+      "size": 2565,
+      "sha256": "8fc4458d2ae07487fdb03c09fee0ce8714cb03aad5407084fc7c97dfb1c110b1"
+    },
+    {
       "path": "docs/releases/RELEASE_NOTES_0.13.2.md",
       "size": 5921,
       "sha256": "ef41382fa7db0356ef2f3dc529ece0a63e5dae287c33b0b171446f238ac065fb"
@@ -1068,8 +1073,8 @@
     },
     {
       "path": "docs/ui-design-standards.md",
-      "size": 29506,
-      "sha256": "9df4b15a814ebb2ed3d4303eeb8b7f0cad993f3b34a0bcf6c262d621ec9a1c08"
+      "size": 30945,
+      "sha256": "02e1138c2d413d48615db33b5f717728e3136060f7886db75e4ad4158d14ab04"
     },
     {
       "path": "docs/user-preferences.md",
@@ -1109,12 +1114,12 @@
     {
       "path": "package-lock.json",
       "size": 44804,
-      "sha256": "b5f9a15d5a263d4c214a3cc78b5147c373721fecf4842de39015d39e68067f15"
+      "sha256": "69410397a9156051272d7f14c3cf7c282fdc5ccfbea88e19eeeaab3195ca8135"
     },
     {
       "path": "package.json",
       "size": 503,
-      "sha256": "3f3511e340134f244f4d6676418e565bac2d45e1ebb796aafb37a2a3c2c3a7ef"
+      "sha256": "d65c6019f183a88d4c57eaba5d7a630028cdab9eba1c00125b224c00840bc3a9"
     },
     {
       "path": "public/licenses/xterm-LICENSE.txt",
@@ -1247,6 +1252,11 @@
       "sha256": "a229f14db2b95425f961fa83e3e954a0709a8fd9818e008341536c564dbcc113"
     },
     {
+      "path": "src/components/FieldError.vue",
+      "size": 265,
+      "sha256": "7fcfe1271c5496a5c5e9bdfdf1899025feebe4ae6310f4fdaaced543a81d00ff"
+    },
+    {
       "path": "src/components/HelpDrawer.vue",
       "size": 4200,
       "sha256": "147672f2900bfde26c76946127d532fdb1cbad409794dd21f966a4ba7f547e4b"
@@ -1297,6 +1307,11 @@
       "sha256": "6bb514df0dc922ea533b31126c61efb811b2faf15ef5e4e27e90ce7bcea6d84b"
     },
     {
+      "path": "src/components/RequiredMark.vue",
+      "size": 245,
+      "sha256": "7001f8f431772f04a5ceef96dd10eb811f5271d0436ffb389aee1fda04f4fbb1"
+    },
+    {
       "path": "src/components/ResourceContextMenu.vue",
       "size": 4574,
       "sha256": "1393b6b9a60f413fc9fbe842f6d950bb0b9f0b3387eac7ec8fdcd98a4be7941e"
@@ -1308,8 +1323,8 @@
     },
     {
       "path": "src/components/RuntimeSettingsCard.vue",
-      "size": 19754,
-      "sha256": "d2c9e90aaa7a3c3809db58bb6544e174d4b4894973a334532d5472e6fbb7582d"
+      "size": 19800,
+      "sha256": "8da94b84247966969cf81b177a53f9ffae478a3132d43b035cce58430927b252"
     },
     {
       "path": "src/components/StructuredObjectEditor.vue",
@@ -1338,8 +1353,8 @@
     },
     {
       "path": "src/components/access/ApiKeysPanel.vue",
-      "size": 13897,
-      "sha256": "8ac03db6e18ae934fa713fe3eb389613a4438b58d454ab23df79339d35491964"
+      "size": 15092,
+      "sha256": "07fc5ea762f83726d660f1a53eb4c6ac7bbdea009863bdf2b37be8080e76f39a"
     },
     {
       "path": "src/components/access/MfaRecoveryPanel.vue",
@@ -1368,13 +1383,13 @@
     },
     {
       "path": "src/components/access/SsoAdminPanel.vue",
-      "size": 14768,
-      "sha256": "ffe7e6fa305256270014ba1822a0a593edf7f54d2a8ba3c1fb588b7e65c0e492"
+      "size": 16167,
+      "sha256": "b09993ea85c4e0fc8898d9583eae266711c4e7bafb8ac3eadb7491cfc874d51f"
     },
     {
       "path": "src/components/access/UsersPanel.vue",
-      "size": 17908,
-      "sha256": "af211630657d5208c1baf0dd50b75cd05201265ebbc8bdef2ce155f254ff64d7"
+      "size": 20008,
+      "sha256": "5ce6d3566d7f64ae56fb85dc0567d8f565e7c14b96b265f3676acf5b44f7f58a"
     },
     {
       "path": "src/components/module-error-boundary.js",
@@ -1510,6 +1525,11 @@
       "path": "src/filter-editor.js",
       "size": 38612,
       "sha256": "f2ad5fa0687f977018f4da6ec83df1f07896c5abee730556d5491979a5a94045"
+    },
+    {
+      "path": "src/form-errors.js",
+      "size": 4084,
+      "sha256": "8ae6237f9bffaaa76cf7d2b0a2908232296ad17e8fdb1a5abb9eb5e726c2e00b"
     },
     {
       "path": "src/header-contributions.js",
@@ -1653,8 +1673,8 @@
     },
     {
       "path": "src/main.js",
-      "size": 19718,
-      "sha256": "9b9b9c92e6112db47e61494c5d5ec8a3d2facbe9ce1210c19f2bd9b034f6b12f"
+      "size": 19918,
+      "sha256": "0c85f78e5628235c90f2221052486b0b36199ea349d4ecb3bc753e72c2524ce7"
     },
     {
       "path": "src/mfa-enrollment.js",
@@ -1838,8 +1858,8 @@
     },
     {
       "path": "src/runtime-settings.js",
-      "size": 13901,
-      "sha256": "b70f9a5bc8c1e271dbf238c882f8bd00aa9dff0beed8b1b00301b6eb7bb8c0cb"
+      "size": 14053,
+      "sha256": "8ce77bdc2b1f2323818eda053adf51a82a793a73fcc44818a03a1337680ec6da"
     },
     {
       "path": "src/schedule-open-editor.js",
@@ -1898,8 +1918,8 @@
     },
     {
       "path": "src/shared-components.js",
-      "size": 18482,
-      "sha256": "61b98ce584519664ef2d115fb7e4153997cccbebdfa81d216c3c407de5c89b9b"
+      "size": 18587,
+      "sha256": "cc25252bb5a05a1d66a441823311166f39c0184bb1dec91b621ad014ff0867cb"
     },
     {
       "path": "src/shared-kit-logic.js",
@@ -1908,8 +1928,8 @@
     },
     {
       "path": "src/shared-kit.js",
-      "size": 13348,
-      "sha256": "cb732ad95ce84e399d791b1e678289adefa0605a0344f0943ea4b85648ecbcf2"
+      "size": 15192,
+      "sha256": "b3ec0ec4488f73057644c2a89b740213d7c6447db55b405ef5b3be005febcf71"
     },
     {
       "path": "src/sign-in-landing.js",
@@ -1938,8 +1958,8 @@
     },
     {
       "path": "src/styles.css",
-      "size": 122374,
-      "sha256": "0606f91cb3ad8b8b88a9bb12bc292a5492369c8ba096b7c7d4ea51db1dd506dc"
+      "size": 123207,
+      "sha256": "976b8a9925382496c03dc4a51a5154571ceaab196a3fa5875019b49e43617988"
     },
     {
       "path": "src/system-job-logs.js",
@@ -2068,8 +2088,8 @@
     },
     {
       "path": "src/views/PreferencesView.vue",
-      "size": 7943,
-      "sha256": "3a945c892ed081c6285f8c28ceab4610cd1cd645c595e3071d6c7513f1b8be8d"
+      "size": 8442,
+      "sha256": "b7ac29400e46099819b6415cff2a3f87467bc0a898326e37e76ed8a64ee8a803"
     },
     {
       "path": "src/views/PublicPendingView.vue",
@@ -2078,8 +2098,8 @@
     },
     {
       "path": "src/views/ResourcesView.vue",
-      "size": 34442,
-      "sha256": "9dc3dc4f2aa71d3ddb1edb95c33613807743e81178a572f1a0e93ffecd0f5e0b"
+      "size": 38095,
+      "sha256": "375200c1694058109d476229eedfe98b3859eaf481610f0824495e163d397b0a"
     },
     {
       "path": "src/views/ResultCheckView.vue",
@@ -2119,7 +2139,7 @@
     {
       "path": "tec_tac_package.json",
       "size": 138,
-      "sha256": "063152397b64e2582f32f93cd3ed180548d2f82e70224330d9f2f2e558874ec3"
+      "sha256": "ce44f8e65653a5682167cbb667ecbbc03fb950874bd540764761bc46f27ed762"
     },
     {
       "path": "tests/access-panels-reload-0.12.101.mjs",
@@ -2184,7 +2204,7 @@
     {
       "path": "tests/bulk-stage-0.13.2.mjs",
       "size": 9650,
-      "sha256": "5cd06cfb711c04dcaba7728ebad4f6d33d38ddbd262c103f22babc1e7c63246f"
+      "sha256": "54e2f63f2386e04ac8065161e8192292a4ecca383d6fd71aef18eb255c98aba8"
     },
     {
       "path": "tests/confirm-dialog-0.12.96.mjs",
@@ -2255,6 +2275,11 @@
       "path": "tests/console-ui-url-bare-host-0.13.10.mjs",
       "size": 3360,
       "sha256": "89d67adbf58c92c8be21aaacac7097c31452585c3219b1a2d60c020514191260"
+    },
+    {
+      "path": "tests/console-ui-url-maximum-0.13.11.mjs",
+      "size": 1586,
+      "sha256": "be1848a336006d57986a970e1e28b72e9a7dd863a247cd8b0ecb360db7651e84"
     },
     {
       "path": "tests/context-action-confirm-abandoned-0.12.97.mjs",
@@ -2448,8 +2473,8 @@
     },
     {
       "path": "tests/filter-editor-binding-0.12.116.mjs",
-      "size": 9476,
-      "sha256": "229b9a2909f08375b9ef3cb0056cbb407669e4ded4a55c84e312312f6fa671b8"
+      "size": 9529,
+      "sha256": "72b89fa0e02d784fcf5d036e786bc50c60251ad86a30fc4a435ed11f843bf130"
     },
     {
       "path": "tests/filter-editor-component-0.12.116.mjs",
@@ -2520,6 +2545,11 @@
       "path": "tests/fixtures/module-manager-handlers-0.12.118.json",
       "size": 6061,
       "sha256": "ab7676bcd9f5a615736f25f0411f26050b483fe3b590d7b558b10a15124ed6ca"
+    },
+    {
+      "path": "tests/form-rules-0.13.11.mjs",
+      "size": 10379,
+      "sha256": "7112ccf8d97e24fcbaf0eec6332449d94297ab0fe8e47d4df2e56891bdccfe43"
     },
     {
       "path": "tests/foundation.sh",
@@ -2852,9 +2882,9 @@
       "sha256": "af9655deb32d894f63fc43590bd57f5fa53308900986420fbdef9db4404ebc4b"
     },
     {
-      "path": "tests/release-0.13.10.mjs",
-      "size": 4662,
-      "sha256": "a8ce4d1431b67b94608b06aa54ac6baf9cd32408b7c9926d50fe5a3fa9065596"
+      "path": "tests/release-0.13.11.mjs",
+      "size": 4942,
+      "sha256": "20d0166a266a83258066df0275435e3638e51f4ed442bddf25a9f1d7f9bf41ce"
     },
     {
       "path": "tests/release-integrity.sh",
@@ -2909,7 +2939,7 @@
     {
       "path": "tests/result-check-0.13.4.mjs",
       "size": 9547,
-      "sha256": "959ae0ab7d2b94a40e52931b543b07ba2a8d4420c54acd6d90800cad1d9f55de"
+      "sha256": "26aa30bb97ec0598eca2ba7fb070c5f12c94c3bcb3dd6fc084ca39eccf0b06e0"
     },
     {
       "path": "tests/revoke-all-sessions-0.12.98.mjs",
@@ -2943,8 +2973,8 @@
     },
     {
       "path": "tests/run-all.mjs",
-      "size": 12625,
-      "sha256": "89bfe689ace1f258fad368caea4b3598f7fb549b6c0d16a6b63d30582acdf891"
+      "size": 12728,
+      "sha256": "1c4a828a2ec76c316f0e2eab2d5c6654c6f4307f8dc36237217ca8d7409f83bf"
     },
     {
       "path": "tests/runtime-settings-control-0.12.81.mjs",
@@ -3013,8 +3043,8 @@
     },
     {
       "path": "tests/shared-kit-0.12.114.mjs",
-      "size": 19568,
-      "sha256": "bde73daa8fde869d0dc4fc9ac105ceeda3a3360209f23a74fcb7f2e526138e29"
+      "size": 19618,
+      "sha256": "cade64d8d85e8e7fbb49bc8ade629dfe87aaa316eb51e3156b61a477fcf91237"
     },
     {
       "path": "tests/shared-select-aria-0.12.114.mjs",
@@ -3239,7 +3269,7 @@
     {
       "path": "tests/test-runner-0.12.117.mjs",
       "size": 13897,
-      "sha256": "6594fc660fc5fd77fa1dc6867c22d9e3e372f5df95f6b45e76c7bd0d3e5328fc"
+      "sha256": "c6f7ecf05c290e8dea3cd5895d07b82252738d44c6ef225ae541416f3565aabc"
     },
     {
       "path": "tests/theme-docs-0.12.114.mjs",
