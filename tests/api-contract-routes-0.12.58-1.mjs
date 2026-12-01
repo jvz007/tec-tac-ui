@@ -121,6 +121,10 @@ assert.equal(used.map(cleanUsed).includes('/api/tfd/console-certificates/enrol/'
 routes.add('/api/tfd/console-sessions/authorise/')
 assert.ok(used.map(cleanUsed).includes('/api/tfd/console-sessions/authorise/'), 'src/ uses the authorise route')
 
+// 0.13.12: the installer address route of Core 1.18.60 (framwork/tec_tac/urls.py, POST system/installer-address/regenerate/). Added by name
+// until a signed contract export carries it.
+routes.add('/api/tfd/system/installer-address/regenerate/')
+assert.ok(used.map(cleanUsed).includes('/api/tfd/system/installer-address/regenerate/'), 'src/ uses the installer address route')
 const missing=[]
 for (const raw of used) {
   const normalized=cleanUsed(raw)

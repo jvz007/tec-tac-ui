@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "component": "ui",
-  "version": "0.13.11",
+  "version": "0.13.12",
   "publisher_id": "tech_flow_dynamics-dev",
   "key_id": "tech-key-dev-1025",
   "algorithm": "Ed25519",
@@ -32,9 +32,9 @@
       "sha256": "28da8f0c070c3353f4e865cc5b55ef9960e456db428ac8693d3ce100f7e3d036"
     },
     {
-      "path": "RELEASE_NOTES_0.13.11.md",
-      "size": 5412,
-      "sha256": "2d7fb7f60d4f1ff0c283dc23582810d9a755f7b5b66a0c179a99c58b66502d0d"
+      "path": "RELEASE_NOTES_0.13.12.md",
+      "size": 2807,
+      "sha256": "54be34190548e19886fc4708c70e2cace5f0536c4418aa05592e326340d7be06"
     },
     {
       "path": "THIRD-PARTY-NOTICES.md",
@@ -44,7 +44,7 @@
     {
       "path": "VERSION",
       "size": 8,
-      "sha256": "b95557674834a1d4207c6f59c954392c718534262ce4b9264b6a6214e3083c36"
+      "sha256": "14be240af6ac9c17b3e14b0af8a3cccddaa2a3f8e1ca54e7dbde7b4b30d43edf"
     },
     {
       "path": "docs/context-actions.md",
@@ -922,6 +922,11 @@
       "sha256": "8fc4458d2ae07487fdb03c09fee0ce8714cb03aad5407084fc7c97dfb1c110b1"
     },
     {
+      "path": "docs/releases/RELEASE_NOTES_0.13.11.md",
+      "size": 5412,
+      "sha256": "2d7fb7f60d4f1ff0c283dc23582810d9a755f7b5b66a0c179a99c58b66502d0d"
+    },
+    {
       "path": "docs/releases/RELEASE_NOTES_0.13.2.md",
       "size": 5921,
       "sha256": "ef41382fa7db0356ef2f3dc529ece0a63e5dae287c33b0b171446f238ac065fb"
@@ -1114,12 +1119,12 @@
     {
       "path": "package-lock.json",
       "size": 44804,
-      "sha256": "69410397a9156051272d7f14c3cf7c282fdc5ccfbea88e19eeeaab3195ca8135"
+      "sha256": "b2e4150d0e4281e782068e7c49e9282e44e34ff8b2d1040fd38f2f3a2ed37fb9"
     },
     {
       "path": "package.json",
       "size": 503,
-      "sha256": "d65c6019f183a88d4c57eaba5d7a630028cdab9eba1c00125b224c00840bc3a9"
+      "sha256": "a379c547b9647525cd8b3cc6fc5003d664e86547ea856e75a3db6a66704838cf"
     },
     {
       "path": "public/licenses/xterm-LICENSE.txt",
@@ -1260,6 +1265,11 @@
       "path": "src/components/HelpDrawer.vue",
       "size": 4200,
       "sha256": "147672f2900bfde26c76946127d532fdb1cbad409794dd21f966a4ba7f547e4b"
+    },
+    {
+      "path": "src/components/InstallerAddressCard.vue",
+      "size": 2232,
+      "sha256": "d571d618b4215beaf45cac3318924ec18ffe94cc56c9b8884ce346298dbbe705"
     },
     {
       "path": "src/components/LicensingCard.vue",
@@ -1645,6 +1655,11 @@
       "path": "src/help/markdown.js",
       "size": 3622,
       "sha256": "9c9aeb69fb85c1e3ebc39d0647ab051f51e5eabf532b38ffbdb08015489563dc"
+    },
+    {
+      "path": "src/installer-address.js",
+      "size": 1373,
+      "sha256": "2c458a9de7bb7c4a80dbf3e3a123d797a728f99f20e91e384fb7189ad87fd1ba"
     },
     {
       "path": "src/job-follow.js",
@@ -2128,8 +2143,8 @@
     },
     {
       "path": "src/views/SystemSettingsView.vue",
-      "size": 1179,
-      "sha256": "6bb9f319950d28430c1e382bddc4db267fec0a652765c741524a469803029ef2"
+      "size": 1304,
+      "sha256": "b66093f87bf662087453bb81695ae936d6a78b7cda760191b96188a9338ad1fb"
     },
     {
       "path": "src/views/SystemUpdatesView.vue",
@@ -2139,7 +2154,7 @@
     {
       "path": "tec_tac_package.json",
       "size": 138,
-      "sha256": "ce44f8e65653a5682167cbb667ecbbc03fb950874bd540764761bc46f27ed762"
+      "sha256": "47a919b5b42bf75ea55fa87a06f86e6604870c9950e6dbe74fd9e1e6afad372b"
     },
     {
       "path": "tests/access-panels-reload-0.12.101.mjs",
@@ -2173,8 +2188,8 @@
     },
     {
       "path": "tests/api-contract-routes-0.12.58-1.mjs",
-      "size": 10532,
-      "sha256": "958cdf7012fadb3aa4b71da72a9a8273a97f4f69f7e76fad3899e7847f36c101"
+      "size": 10909,
+      "sha256": "9ad8b77c0f519221fea6cbb0822a5ce7f41e163d708f76341edf197709e66ff8"
     },
     {
       "path": "tests/api-error-shape-0.12.81.mjs",
@@ -2204,7 +2219,7 @@
     {
       "path": "tests/bulk-stage-0.13.2.mjs",
       "size": 9650,
-      "sha256": "54e2f63f2386e04ac8065161e8192292a4ecca383d6fd71aef18eb255c98aba8"
+      "sha256": "933c591506da4a4f865835f9be9fd0a01d72d7a9a7166bdd244fc8d665f6ddf5"
     },
     {
       "path": "tests/confirm-dialog-0.12.96.mjs",
@@ -2597,6 +2612,11 @@
       "sha256": "59bae5432363555bf1a1f5d32a9fe5cece4935217a8d3a226ed47a190e79d3a4"
     },
     {
+      "path": "tests/installer-address-0.13.12.mjs",
+      "size": 4240,
+      "sha256": "70e0d41ff79e6a4a2f55185f32ffbf99f2d83fa40d168903c18ae3c9847c4f95"
+    },
+    {
       "path": "tests/installer-env-config-0.12.113.mjs",
       "size": 1649,
       "sha256": "27e5775cd829760ffeee1ca36811a774b5a1fc52b24f7bb9343d41e1616bb1eb"
@@ -2882,9 +2902,9 @@
       "sha256": "af9655deb32d894f63fc43590bd57f5fa53308900986420fbdef9db4404ebc4b"
     },
     {
-      "path": "tests/release-0.13.11.mjs",
-      "size": 4942,
-      "sha256": "20d0166a266a83258066df0275435e3638e51f4ed442bddf25a9f1d7f9bf41ce"
+      "path": "tests/release-0.13.12.mjs",
+      "size": 4776,
+      "sha256": "11219a5da8c964589935625ba4bcce32182658bd1de034139f16580f724a21c9"
     },
     {
       "path": "tests/release-integrity.sh",
@@ -2939,7 +2959,7 @@
     {
       "path": "tests/result-check-0.13.4.mjs",
       "size": 9547,
-      "sha256": "26aa30bb97ec0598eca2ba7fb070c5f12c94c3bcb3dd6fc084ca39eccf0b06e0"
+      "sha256": "c25ed9e49feaef871f7d419144b50c25eb28a7b95c311fb44f2e56cd5c70a683"
     },
     {
       "path": "tests/revoke-all-sessions-0.12.98.mjs",
@@ -2973,8 +2993,8 @@
     },
     {
       "path": "tests/run-all.mjs",
-      "size": 12728,
-      "sha256": "1c4a828a2ec76c316f0e2eab2d5c6654c6f4307f8dc36237217ca8d7409f83bf"
+      "size": 12787,
+      "sha256": "4be6597bd9782d6dd5f68f813d76d0706c2fd993a026eb66fd59e0c9fa44b1de"
     },
     {
       "path": "tests/runtime-settings-control-0.12.81.mjs",
@@ -3269,7 +3289,7 @@
     {
       "path": "tests/test-runner-0.12.117.mjs",
       "size": 13897,
-      "sha256": "c6f7ecf05c290e8dea3cd5895d07b82252738d44c6ef225ae541416f3565aabc"
+      "sha256": "7a63e584041b7cd244ffa2e049396650a10c5c5e4be91e45ecaa7b60967da402"
     },
     {
       "path": "tests/theme-docs-0.12.114.mjs",
