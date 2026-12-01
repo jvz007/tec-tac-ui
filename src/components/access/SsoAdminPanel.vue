@@ -291,7 +291,7 @@ onMounted(async () => {
 
         <div v-if="tabIndex === 0" id="sso-panel-provider" role="tabpanel" aria-labelledby="sso-tab-provider">
           <label v-if="providerDialog.mode === 'add'" class="field"><span>Name <RequiredMark /></span><input v-model="providerDialog.name" autocomplete="off" :disabled="providerDialog.saving" :class="{ 'tt-invalid': fe.name }" /><FieldError :text="fe.name" /></label>
-          <p v-else class="field-help">Name: <b>{{ providerDialog.name }}</b>. Tactical does not allow a rename, so add a new provider to use another name.</p>
+          <p v-else class="field-help">Name: <b>{{ providerDialog.name }}</b>. Tactical does not allow a rename, so add a new provider to use another name. <FieldError :text="fe.name" /></p>
           <label class="field"><span>Client ID <RequiredMark /></span><input v-model="providerDialog.client_id" autocomplete="off" :disabled="providerDialog.saving" :class="{ 'tt-invalid': fe.client_id }" /><FieldError :text="fe.client_id" /></label>
           <label class="field"><span>Client secret<template v-if="providerDialog.mode === 'add'"> <RequiredMark /></template></span><input v-model="providerDialog.secret" type="password" autocomplete="new-password" :placeholder="providerDialog.mode === 'edit' ? 'Leave as it is to keep the current secret' : ''" :disabled="providerDialog.saving" :class="{ 'tt-invalid': fe.secret }" /><FieldError :text="fe.secret" /></label>
           <label class="field"><span>Server URL <RequiredMark /></span><input v-model="providerDialog.server_url" autocomplete="off" placeholder="https://" :disabled="providerDialog.saving" :class="{ 'tt-invalid': fe.server_url }" /><FieldError :text="fe.server_url" /></label>

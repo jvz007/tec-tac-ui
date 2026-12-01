@@ -28,7 +28,9 @@ const dashboards = ref([])
 
 // Forms rule (0.13.11): one Save bar at the bottom, labelled with everything it saves. It shows when the draft differs from what is saved.
 const PREFERENCES_SAVE_LABEL = 'Save preferences (theme, text size, menu and dashboards)'
-const dirty = computed(() => JSON.stringify(draft.value) !== JSON.stringify(draftFrom(preferenceState.preferences)))
+// A header (session) theme that differs from the saved theme also counts, so it can be made permanent with Save (0.13.13).
+const sessionThemeUnsaved = computed(() => preferenceState.sessionTheme != null && preferenceState.sessionTheme !== preferenceState.preferences.appearance.theme)
+const dirty = computed(() => JSON.stringify(draft.value) !== JSON.stringify(draftFrom(preferenceState.preferences)) || sessionThemeUnsaved.value)
 function discard() { draft.value = draftFrom(preferenceState.preferences) }
 
 watch(() => preferenceState.preferences, (value) => {
