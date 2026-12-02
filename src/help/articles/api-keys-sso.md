@@ -23,6 +23,8 @@ Single sign-on, or SSO, lets people sign in with the accounts your organisation 
 - A local superuser account can still sign in while local sign-in is blocked. Keep that account and its password safe.
 - The client secret is shown only to a superuser. Everyone else sees [REDACTED].
 
+After you add a provider, its "Sign in with" button shows on the sign-in page the next time the page loads. Remove the provider and the button goes. The password form stays on the page. While local sign-in is blocked, Tactical refuses the password for everyone except a local superuser.
+
 To unlink one person from a provider, open the user in Access > Users. Under Single sign-on accounts, choose Disconnect. The Tactical account stays. Only a superuser can do this.
 
 Only a Tec-Tac superuser can add, change or delete providers, change the settings or disconnect an account. Other roles see the list and the settings read-only.

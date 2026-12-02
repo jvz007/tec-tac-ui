@@ -241,6 +241,40 @@ function tacticalSsoProvidersFromConfig(payload) {
   return Array.isArray(providers) ? providers : []
 }
 
+// One read of Tactical's public allauth config, shared by the sign-in buttons and the handshake.
+async function readTacticalSsoConfig() {
+  const response = await fetchOrFail(tacticalApiUrl('/_allauth/browser/v1/config/'), {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+    credentials: 'include',
+    cache: 'no-store',
+  })
+  const payload = await parseResponsePayload(response)
+  if (!response.ok) {
+    throw failure(messageFromPayload(payload, `Tactical SSO configuration failed: ${response.status} ${response.statusText}`), response.status, payload)
+  }
+  return { response, payload }
+}
+
+// The providers Tactical lists as [{ id, name }]. Never throws and never sets state.error: any failure is an empty list,
+// so the sign-in page simply shows no SSO buttons. Tactical itself returns an empty list when its SSO switch is off.
+export async function fetchTacticalSsoProviders() {
+  try {
+    const { payload } = await readTacticalSsoConfig()
+    const seen = new Set()
+    const out = []
+    for (const item of tacticalSsoProvidersFromConfig(payload)) {
+      const id = String(item?.id || '').trim()
+      if (!id || seen.has(id)) continue
+      seen.add(id)
+      out.push({ id, name: String(item?.name || '').trim() || id })
+    }
+    return out
+  } catch {
+    return []
+  }
+}
+
 function submitBrowserForm(action, fields) {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
     throw failure('Tactical SSO requires a browser document.', 0)
@@ -270,16 +304,7 @@ export async function beginTacticalSso(providerId) {
   // Tactical's own LoginView loads this config before starting SSO. Besides
   // checking that the provider is currently advertised, this request ensures
   // the browser has the Django/allauth CSRF state required by the form POST.
-  const response = await fetchOrFail(tacticalApiUrl('/_allauth/browser/v1/config/'), {
-    method: 'GET',
-    headers: { Accept: 'application/json' },
-    credentials: 'include',
-    cache: 'no-store',
-  })
-  const payload = await parseResponsePayload(response)
-  if (!response.ok) {
-    throw failure(messageFromPayload(payload, `Tactical SSO configuration failed: ${response.status} ${response.statusText}`), response.status, payload)
-  }
+  const { payload } = await readTacticalSsoConfig()
 
   const provider = tacticalSsoProvidersFromConfig(payload).find((item) => String(item?.id || '') === id)
   if (!provider) throw failure(`Tactical SSO provider ${id} is not currently available.`, 404, payload)

@@ -1,5 +1,7 @@
 # Public SSO sign-in providers
 
+From UI 0.13.14, Core lists the providers Tactical itself has: the sign-in page reads Tactical's `/_allauth/browser/v1/config/` once when it opens and shows one "Sign in with <name>" button for each. A provider added or removed on the Single sign-on page shows or disappears on the next page load. Module registration below is optional. A module entry whose `provider_id` Core already lists is dropped, so no provider shows twice.
+
 Tec-Tac UI modules may contribute authentication choices before a user is signed in from their public UI entry point. Authenticated `register(context)` runs too late for login integration.
 
 A module whose manifest exposes `public.entry` receives `ssoProviders` in `registerPublic(context)`. The module's job is limited to discovering which Tactical SSO provider should be offered and registering its **Tactical `provider_id` plus display metadata**. Core UI owns the actual sign-in handshake, callback and token exchange.

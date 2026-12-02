@@ -1,7 +1,26 @@
-export function loginSsoEntries(ssoProviders, context = {}) {
-  return ssoProviders?.list?.(context) || []
+// 0.13.14: Core lists the providers Tactical itself has (coreProviders: [{ id, name }]) first, then the module-registered
+// entries. A module entry for a provider Core already lists is dropped, so no provider shows twice.
+export function loginSsoEntries(ssoProviders, context = {}, coreProviders = []) {
+  const moduleEntries = ssoProviders?.list?.(context) || []
+  const core = (Array.isArray(coreProviders) ? coreProviders : []).filter((p) => p && p.id)
+  if (!core.length) return moduleEntries
+  const coreIds = new Set(core.map((p) => String(p.id)))
+  const coreEntries = core.map((p) => ({
+    id: `core:${p.id}`,
+    core: true,
+    provider_id: p.id,
+    label: `Sign in with ${p.name || p.id}`,
+    description: '',
+    icon: '',
+  }))
+  return [...coreEntries, ...moduleEntries.filter((e) => !coreIds.has(String(e?.provider_id || '')))]
 }
-export async function beginLoginSso(ssoProviders, entry, context = {}) {
+// A Core entry starts Tactical's own handshake through `beginCore` (api.js beginTacticalSso, passed in by the sign-in panel).
+export async function beginLoginSso(ssoProviders, entry, context = {}, beginCore = null) {
+  if (entry?.core) {
+    if (typeof beginCore !== 'function') throw new Error('SSO provider is unavailable.')
+    return beginCore(entry.provider_id)
+  }
   if (!entry?.id || !ssoProviders?.begin) throw new Error('SSO provider is unavailable.')
   return ssoProviders.begin(entry.id, context)
 }

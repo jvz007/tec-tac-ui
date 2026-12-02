@@ -1,7 +1,9 @@
 <script setup>
-import { computed, inject, nextTick, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import {
+  beginTacticalSso,
   checkTacticalCredentials,
+  fetchTacticalSsoProviders,
   clearTacticalSession,
   loginTacticalWithTotp,
   loginTacticalWithBackupCode,
@@ -24,7 +26,10 @@ const password = ref('')
 const twofactor = ref('')
 const backupCode = ref('')
 const step = ref('credentials')
-const ssoEntries = computed(() => loginSsoEntries(ssoProviders, { location: window.location, step: step.value }))
+// Tactical's own provider list, read once when the sign-in page opens (0.13.14). Empty on any failure; the password form never depends on it.
+const tacticalSsoProviders = ref([])
+onMounted(async () => { tacticalSsoProviders.value = await fetchTacticalSsoProviders() })
+const ssoEntries = computed(() => loginSsoEntries(ssoProviders, { location: window.location, step: step.value }, tacticalSsoProviders.value))
 const busy = ref(false)
 const error = ref('')
 // The reason the shell signed the person out (0.12.110). A separate notice from `error`, shown on the credentials step only,
@@ -232,7 +237,7 @@ async function beginSso(entry) {
   clearPendingConsoleRoute()
   savePendingConsoleRoute(window.location.hash)
   try {
-    await beginLoginSso(ssoProviders, entry, { return_to: window.location.href, location: window.location })
+    await beginLoginSso(ssoProviders, entry, { return_to: window.location.href, location: window.location }, beginTacticalSso)
   } catch (err) {
     error.value = err?.message || `Unable to start ${entry.label} sign-in.`
   } finally {

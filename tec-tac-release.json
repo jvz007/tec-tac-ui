@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "component": "ui",
-  "version": "0.13.13",
+  "version": "0.13.14",
   "publisher_id": "tech_flow_dynamics-dev",
   "key_id": "tech-key-dev-1025",
   "algorithm": "Ed25519",
@@ -32,9 +32,9 @@
       "sha256": "28da8f0c070c3353f4e865cc5b55ef9960e456db428ac8693d3ce100f7e3d036"
     },
     {
-      "path": "RELEASE_NOTES_0.13.13.md",
-      "size": 2227,
-      "sha256": "f3ceeaa3e15e9d7b5088278b93d82a6ef222e7b9a0346223007e6988cc026d9c"
+      "path": "RELEASE_NOTES_0.13.14.md",
+      "size": 2688,
+      "sha256": "a9025e667027336f41092502cb6b28807c2d294deac7c29085b11dc7bfc47b04"
     },
     {
       "path": "THIRD-PARTY-NOTICES.md",
@@ -44,7 +44,7 @@
     {
       "path": "VERSION",
       "size": 8,
-      "sha256": "4c77c35072c93dfb9b03d3b1fb9f745d74b3c01d5509901f3f20ecea254c4aba"
+      "sha256": "b9e98a6e9261a358c212b883b18fb784f8f4a3e23728fa29d91b6918f678016e"
     },
     {
       "path": "docs/context-actions.md",
@@ -143,8 +143,8 @@
     },
     {
       "path": "docs/module-sso.md",
-      "size": 4441,
-      "sha256": "0a9ac2b4ee45dbb0618aa8b439a9633a482bd8fd17fe567891fe96d5fdd94283"
+      "size": 4873,
+      "sha256": "d8fa03485de2ab115662645bfb36aa8e8e78851fa9c26f8a0c57329bf6a93902"
     },
     {
       "path": "docs/module-status.md",
@@ -932,6 +932,11 @@
       "sha256": "54be34190548e19886fc4708c70e2cace5f0536c4418aa05592e326340d7be06"
     },
     {
+      "path": "docs/releases/RELEASE_NOTES_0.13.13.md",
+      "size": 2227,
+      "sha256": "f3ceeaa3e15e9d7b5088278b93d82a6ef222e7b9a0346223007e6988cc026d9c"
+    },
+    {
       "path": "docs/releases/RELEASE_NOTES_0.13.2.md",
       "size": 5921,
       "sha256": "ef41382fa7db0356ef2f3dc529ece0a63e5dae287c33b0b171446f238ac065fb"
@@ -1124,12 +1129,12 @@
     {
       "path": "package-lock.json",
       "size": 44804,
-      "sha256": "b9430079332f1d343e70b24c2154840f89130a5b179b52b256f3c993f8025c3c"
+      "sha256": "35bf8f4cb9c4968307288eba771df303558aba54b680ea9cc720ec54916e6194"
     },
     {
       "path": "package.json",
       "size": 503,
-      "sha256": "b90a2c4401bbdbb42543f4c25ab3ce37edc3c497f1d21866aa8255e4638075c7"
+      "sha256": "90a6a01297283753e71e8519af72d1d44eedfaacc370d1649ca8fc26bf2bae3b"
     },
     {
       "path": "public/licenses/xterm-LICENSE.txt",
@@ -1208,8 +1213,8 @@
     },
     {
       "path": "src/api.js",
-      "size": 36647,
-      "sha256": "82e22652f0a0d6af7075a8bc77d997259eeb99b81c5327b700ea4bc531b26930"
+      "size": 37566,
+      "sha256": "6e9097008d6981c38e6a782b9d99d665ac044f5f55ad7266a4ae13f460f6651e"
     },
     {
       "path": "src/audit.js",
@@ -1288,8 +1293,8 @@
     },
     {
       "path": "src/components/LoginPanel.vue",
-      "size": 16738,
-      "sha256": "9c74fb377406286c79e02bc06f566d1d16c56a92cb63cc186539e0c3b3a5dd9f"
+      "size": 17114,
+      "sha256": "6e943636989a1f16bb3ab7f5e7611c5eb4116be1a1621d18fa06ae262b81843c"
     },
     {
       "path": "src/components/LoginSsoProviders.js",
@@ -1528,8 +1533,8 @@
     },
     {
       "path": "src/extension-surface-workflows.js",
-      "size": 3058,
-      "sha256": "aa3e41f6c7966dd39e284c89c406d57e1015058daa73ed593a0e89192e7f8d57"
+      "size": 4098,
+      "sha256": "a0d16b2f58ac0f3de2bd1456fcd386e126049ad11cbcc4b0af34f19962120f1f"
     },
     {
       "path": "src/filter-editor-logic.js",
@@ -1563,8 +1568,8 @@
     },
     {
       "path": "src/help/articles/api-keys-sso.md",
-      "size": 2096,
-      "sha256": "f5f064d5eeba2171977ab3a37eb54571d13297f0cf318768ff583bc9fed9ad66"
+      "size": 2384,
+      "sha256": "da99c0382f2355c6b83918433ed734a4f761a079a5915840ac87c907f0f9dbc1"
     },
     {
       "path": "src/help/articles/console-certificates.md",
@@ -2159,7 +2164,7 @@
     {
       "path": "tec_tac_package.json",
       "size": 138,
-      "sha256": "82403f227264b8528e2df04fea87745f398a64af5ddfb7c1a44db92ca4001ca1"
+      "sha256": "937399e6cb129fb6dcd0c41afc6527013851193f0d416c620bf328b31538c63e"
     },
     {
       "path": "tests/access-panels-reload-0.12.101.mjs",
@@ -2224,7 +2229,7 @@
     {
       "path": "tests/bulk-stage-0.13.2.mjs",
       "size": 9650,
-      "sha256": "8e1ddf5f10e993a6f34397cd7aab037e57ef46f065568543cf5247b01fe842a3"
+      "sha256": "03304f8897513744016178e536e622232b980bca550b586dc035836b2601d8a3"
     },
     {
       "path": "tests/confirm-dialog-0.12.96.mjs",
@@ -2912,9 +2917,9 @@
       "sha256": "af9655deb32d894f63fc43590bd57f5fa53308900986420fbdef9db4404ebc4b"
     },
     {
-      "path": "tests/release-0.13.13.mjs",
-      "size": 5024,
-      "sha256": "80825efca7c51271f5d1dc444ba610a67bde704173bfa956715bcadcd63914d7"
+      "path": "tests/release-0.13.14.mjs",
+      "size": 5329,
+      "sha256": "eb193f8e6f15245f8d667752ad591009a729a31dd68de600e5bb205440da58e8"
     },
     {
       "path": "tests/release-integrity.sh",
@@ -2969,7 +2974,7 @@
     {
       "path": "tests/result-check-0.13.4.mjs",
       "size": 9547,
-      "sha256": "020bfa179f991e0cac1c1ddac20abe939600314160d0c2c19813c3d025d18681"
+      "sha256": "99c8cb0ec172eb57390e7a6209a5a55f1f0937cf4d7dc90411c8c31dd7d5598a"
     },
     {
       "path": "tests/revoke-all-sessions-0.12.98.mjs",
@@ -3003,8 +3008,8 @@
     },
     {
       "path": "tests/run-all.mjs",
-      "size": 12843,
-      "sha256": "1ad6e55810100c880e2e19dd32dd78707e5266663c37b4c02134a6480ed90bbb"
+      "size": 12902,
+      "sha256": "a40edaa84179780d80a7ea8d928aeeb8a5a025d51ec862186cc04d987181af84"
     },
     {
       "path": "tests/runtime-settings-control-0.12.81.mjs",
@@ -3135,6 +3140,11 @@
       "path": "tests/sso-admin-page-0.12.100.mjs",
       "size": 10336,
       "sha256": "6cadfa2f4523c27ca6f795ef0453faeb42c481644dae7a3ff8e98b22b3174f61"
+    },
+    {
+      "path": "tests/sso-login-buttons-0.13.14.mjs",
+      "size": 5449,
+      "sha256": "4046bb85bb7b2027bfda86690591d9f47247b2726253bfa9b12baa8979df6afe"
     },
     {
       "path": "tests/stable-release-0.12.85.mjs",
@@ -3299,7 +3309,7 @@
     {
       "path": "tests/test-runner-0.12.117.mjs",
       "size": 13897,
-      "sha256": "07ec0d2ad81ffc0ce4cd4339c3dfd3ea594e376f428c94c3d41e5867a5833549"
+      "sha256": "aede219a630b40b87ea072549d7a9914f5c1a945b13324addcdd0bf053f13a67"
     },
     {
       "path": "tests/theme-docs-0.12.114.mjs",
